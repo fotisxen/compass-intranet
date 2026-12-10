@@ -16,7 +16,7 @@
     "groupId": "5c03119e-3074-46fd-976b-c60198311f70", // Advanced
     "group": { "default": "Advanced" },
     "title": { "default": "Compass Footer" },
-    "description": { "default": "Compass site footer (Stay Connected / Quick Access links + stock ticker). Add as the last section on any page that should show it — it no longer appears automatically on every page." },
+    "description": { "default": "Compass site footer (Stay Connected links + stock ticker). Add as the last section on any page that should show it — it no longer appears automatically on every page." },
     "officeFabricIconFontName": "Page",
     "properties": {
       "companyName": "Compass",

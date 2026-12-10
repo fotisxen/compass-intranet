@@ -1,12 +1,9 @@
 import { SPHttpClient } from '@microsoft/sp-http';
-import { downscaleImage } from '../../shared/components/downscaleImage';
 
 // Where the employee pictures live. A person with no Photo URL typed in gets
 // the picture in this folder whose file name matches theirs.
-const PHOTO_FOLDER = 'Photo Gallery/Employees Photos';
-
-// The circles are 90px; this is plenty for a 2x screen.
-const PERSON_PHOTO_WIDTH = 300;
+// (the library has also been called Photo Gallery, so both are tried)
+const PHOTO_FOLDERS = ['Intranet Photos/Employees Photos', 'Photo Gallery/Employees Photos'];
 
 export type PhotoFinder = (name: string) => string | undefined;
 
@@ -31,14 +28,22 @@ function words(text: string): string[] {
 export async function loadPhotoFinder(spHttpClient: SPHttpClient, siteUrl: string): Promise<PhotoFinder> {
   const webPath = siteUrl.replace(/^https?:\/\/[^/]+/i, '').replace(/\/$/, '');
   const origin = (/^https?:\/\/[^/]+/i.exec(siteUrl) || [''])[0];
-  const folder = `${webPath}/${PHOTO_FOLDER}`.replace(/'/g, "''");
-  const endpoint = `${siteUrl}/_api/web/GetFolderByServerRelativePath(decodedurl='${folder}')/Files?$select=Name,ServerRelativeUrl&$top=5000`;
-  const response = await spHttpClient.get(endpoint, SPHttpClient.configurations.v1);
-  if (!response.ok) {
-    return () => undefined;
-  }
-  const data: { value?: IPhotoFile[] } = await response.json();
-  const files = (data.value || [])
+  const listings = await Promise.all(PHOTO_FOLDERS.map(async (path): Promise<IPhotoFile[]> => {
+    const folder = `${webPath}/${path}`.replace(/'/g, "''");
+    const endpoint = `${siteUrl}/_api/web/GetFolderByServerRelativePath(decodedurl='${folder}')/Files?$select=Name,ServerRelativeUrl&$top=5000`;
+    try {
+      const response = await spHttpClient.get(endpoint, SPHttpClient.configurations.v1);
+      if (!response.ok) {
+        return [];
+      }
+      const data: { value?: IPhotoFile[] } = await response.json();
+      return data.value || [];
+    } catch {
+      return [];
+    }
+  }));
+  const files = listings
+    .reduce((all, list) => all.concat(list), [] as IPhotoFile[])
     .filter(f => /\.(jpe?g|png|webp)$/i.test(f.Name))
     .map(f => ({ tokens: words(f.Name), url: origin + encodeURI(f.ServerRelativeUrl) }));
 
@@ -61,8 +66,12 @@ export async function loadPhotoFinder(spHttpClient: SPHttpClient, siteUrl: strin
 export function preloadPhotos(urls: (string | undefined)[], maxWaitMs: number = 4000): Promise<void> {
   const loads = urls
     .filter((u): u is string => !!u)
-    // Photos are shown as small circles, so a shrunk copy is both sharper and quicker.
-    .map(u => downscaleImage(u, PERSON_PHOTO_WIDTH).then(() => undefined));
+    .map(u => new Promise<void>(resolve => {
+      const img = new Image();
+      img.onload = () => resolve();
+      img.onerror = () => resolve();
+      img.src = u;
+    }));
   return Promise.race([
     Promise.all(loads).then(() => undefined),
     new Promise<void>(resolve => window.setTimeout(resolve, maxWaitMs))

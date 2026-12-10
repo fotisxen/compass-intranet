@@ -4,7 +4,7 @@ import ArrowIcon from '../../../shared/components/ArrowIcon';
 
 const PAGE_SIZE = 4;
 // Where a click on the "Open Positions" title goes.
-const CAREER_OPPORTUNITIES_URL = 'https://starbulk.sharepoint.com/sites/Intranet/SitePages/Career-Opportunities.aspx';
+const CAREER_OPPORTUNITIES_URL = 'https://starbulk.sharepoint.com/sites/Intranet/SitePages/Open%20Positions.aspx';
 const JOB_LISTINGS_API_URL = 'https://bpcstarbulkwebapi.azurewebsites.net/api/GetJobListings';
 
 interface IJobListing {

@@ -1,0 +1,395 @@
+@use '../../../shared/styles/layout-tokens';
+
+// Sizes are the Figma design's at the 1440px page width.
+$navy: #082244;
+$amber: #f2a93c;
+
+.page {
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+  // Cancels SharePoint's web part padding at the sides, so the bar lines up with
+  // the news row below it. Not top and bottom: it would touch its neighbours.
+  margin: 0 -16px;
+}
+
+.main {
+  max-width: 1440px;
+  margin: 0 auto;
+}
+
+// As wide as the news cards under it.
+.bar {
+  box-sizing: border-box;
+  width: var(--compass-row-w);
+  max-width: 100%;
+  min-height: 52px;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding: 10px 20px;
+  border-radius: 30px;
+  background: $amber;
+  color: $navy;
+}
+
+.barKicker {
+  flex-shrink: 0;
+  width: 104px;
+  font-size: 12px;
+  font-weight: 500;
+  color: #000000;
+}
+
+.barQuestion {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 25px;
+  letter-spacing: -0.02em;
+}
+
+.barButton,
+.primaryPill,
+.outlinePill,
+.setupButton {
+  flex-shrink: 0;
+  border: 1px solid $navy;
+  border-radius: 100px;
+  font-family: inherit;
+  font-size: 13px;
+  line-height: 16px;
+  cursor: pointer;
+}
+
+.barButton {
+  padding: 7px 20px;
+  background: $navy;
+  color: $amber;
+
+  &:hover {
+    opacity: 0.85;
+  }
+}
+
+.editorNote {
+  margin: 8px 0;
+  padding: 10px 16px;
+  border: 1px dashed rgba(8, 34, 68, 0.4);
+  border-radius: 12px;
+  font-size: 13px;
+  line-height: 20px;
+  color: $navy;
+  background: #ffffff;
+}
+
+.setupButton {
+  margin-left: 12px;
+  padding: 6px 16px;
+  background: $navy;
+  color: #ffffff;
+}
+
+// The whole page behind the dialog, header included, is blurred.
+.overlay {
+  position: fixed;
+  top: 0;
+  right: 0;
+  bottom: 0;
+  left: 0;
+  z-index: 1000000;
+  display: flex;
+  padding: 16px;
+  overflow-y: auto;
+  background: rgba(8, 34, 68, 0.45);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  font-family: 'Inter', 'Segoe UI', sans-serif;
+}
+
+.modal {
+  box-sizing: border-box;
+  width: 760px;
+  max-width: 100%;
+  // centred, and still reachable from the top when taller than the screen
+  margin: auto;
+  display: flex;
+  flex-direction: column;
+  gap: 28px;
+  padding: 36px 40px 40px;
+  border-radius: 30px;
+  background: $amber;
+  box-shadow: 0 24px 70px rgba(8, 33, 69, 0.25);
+  color: $navy;
+  outline: none;
+}
+
+.modalHeader {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  border-top: 1px solid $navy;
+  padding-top: 12px;
+}
+
+.eyebrow {
+  font-size: 14px;
+  font-weight: 500;
+  line-height: 17px;
+}
+
+.closesText {
+  margin-top: 2px;
+  font-size: 12px;
+  line-height: 15px;
+  color: rgba(8, 34, 68, 0.65);
+}
+
+.close {
+  border: none;
+  background: transparent;
+  padding: 0 4px;
+  font-size: 22px;
+  line-height: 20px;
+  color: $navy;
+  cursor: pointer;
+}
+
+.modalQuestion {
+  margin: 0;
+  font-size: 52px;
+  font-weight: 500;
+  line-height: 54px;
+  letter-spacing: -0.05em;
+  color: $navy;
+  overflow-wrap: break-word;
+}
+
+.description {
+  margin: 0;
+  max-width: 460px;
+  font-size: 15px;
+  line-height: 21px;
+  color: rgba(8, 34, 68, 0.75);
+  white-space: pre-line;
+}
+
+.body {
+  display: flex;
+  align-items: flex-start;
+  gap: 40px;
+}
+
+.options {
+  flex: 1;
+  min-width: 0;
+}
+
+.option {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 14px 0;
+  border-top: 1px solid rgba(8, 34, 68, 0.45);
+  cursor: pointer;
+
+  &:first-child {
+    border-top-color: $navy;
+  }
+}
+
+.optionIndex {
+  flex-shrink: 0;
+  width: 10px;
+  font-size: 12px;
+  font-weight: 500;
+  color: rgba(8, 34, 68, 0.6);
+}
+
+.optionLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 22px;
+  font-weight: 500;
+  line-height: 27px;
+  letter-spacing: -0.02em;
+  overflow-wrap: break-word;
+}
+
+.radio {
+  appearance: none;
+  -webkit-appearance: none;
+  box-sizing: border-box;
+  flex-shrink: 0;
+  width: 20px;
+  height: 20px;
+  margin: 0;
+  border: 1.4px solid $navy;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+
+  &:checked {
+    background: $navy;
+  }
+
+  &:focus-visible {
+    outline: 2px solid $navy;
+    outline-offset: 3px;
+  }
+}
+
+.results {
+  display: flex;
+  flex-direction: column;
+}
+
+.result {
+  padding: 12px 0;
+  border-top: 1px solid rgba(8, 34, 68, 0.45);
+}
+
+.resultRow {
+  display: flex;
+  align-items: baseline;
+  gap: 14px;
+}
+
+.resultLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 18px;
+  font-weight: 500;
+  overflow-wrap: break-word;
+}
+
+.yourVote {
+  margin-left: 10px;
+  padding: 2px 8px;
+  border: 1px solid $navy;
+  border-radius: 100px;
+  font-size: 11px;
+  font-weight: 400;
+  white-space: nowrap;
+  vertical-align: middle;
+}
+
+.resultCount {
+  flex-shrink: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.barTrack {
+  margin: 8px 0 0 24px;
+  height: 8px;
+  border-radius: 4px;
+  background: rgba(8, 34, 68, 0.15);
+}
+
+.barFill {
+  height: 100%;
+  border-radius: 4px;
+  background: $navy;
+}
+
+.total {
+  padding-top: 12px;
+  border-top: 1px solid $navy;
+  font-size: 13px;
+  color: rgba(8, 34, 68, 0.75);
+}
+
+.thanks {
+  margin: 0;
+  padding-top: 20px;
+  border-top: 1px solid $navy;
+  font-size: 24px;
+  font-weight: 500;
+}
+
+.error {
+  font-size: 13px;
+  font-weight: 600;
+  color: #8a1020;
+}
+
+.actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.primaryPill,
+.outlinePill {
+  padding: 7px 18px;
+}
+
+.primaryPill {
+  background: $navy;
+  color: $amber;
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: default;
+  }
+}
+
+.outlinePill {
+  background: transparent;
+  color: $navy;
+}
+
+@media (max-width: 1279px) {
+  .bar {
+    width: 100%;
+  }
+
+  .barKicker {
+    width: auto;
+  }
+}
+
+@media (max-width: 600px) {
+  .bar {
+    flex-wrap: wrap;
+    gap: 8px 12px;
+    padding: 14px 20px;
+    border-radius: 24px;
+  }
+
+  // question on its own line, between the label and the button
+  .barKicker {
+    width: 100%;
+  }
+
+  .barQuestion {
+    flex-basis: 100%;
+    font-size: 16px;
+    line-height: 22px;
+  }
+
+  .modal {
+    gap: 20px;
+    padding: 24px 20px;
+    border-radius: 24px;
+  }
+
+  .modalQuestion {
+    font-size: 30px;
+    line-height: 34px;
+  }
+
+  .body {
+    flex-direction: column;
+    gap: 0;
+  }
+
+  .options {
+    width: 100%;
+  }
+
+  .optionLabel {
+    font-size: 18px;
+    line-height: 23px;
+  }
+}

@@ -3,6 +3,7 @@ import { SPHttpClient, type SPHttpClientResponse } from '@microsoft/sp-http';
 import styles from './EventsWidget.module.scss';
 import ArrowIcon from './ArrowIcon';
 import { type IEvent } from './data/eventsMockData';
+import { originalImageUrl } from './newsApi';
 import { EVENT_MONTHS_AHEAD, eventUrl, eventWindowEnd } from '../events/eventsApi';
 
 export interface IEventsWidgetProps {
@@ -67,6 +68,15 @@ function parseThumbnailUrl(raw?: string | IThumbnailField): string | undefined {
   return trimmed;
 }
 
+/**
+ * The banner is often stored as SharePoint's small generated preview, which
+ * looks pixelated. This gives the address of the file it was made from.
+ */
+function fullImageUrl(siteUrl: string, url: string | undefined): string | undefined {
+  const byId = url && /getpreview\.ashx\?.*\bguidFile=([0-9a-f-]{32,36})/i.exec(url);
+  return byId ? `${siteUrl}/_layouts/15/download.aspx?UniqueId=${byId[1]}` : originalImageUrl(url);
+}
+
 function pad2(n: number): string {
   return n < 10 ? `0${n}` : `${n}`;
 }
@@ -128,12 +138,20 @@ export default class EventsWidget extends React.Component<IEventsWidgetProps, IE
       date: formatDisplayDate(item.EventDate),
       title: item.Title,
       initials: initialsFor(item.Title),
-      imageUrl: parseThumbnailUrl(item.BannerUrl),
+      imageUrl: fullImageUrl(siteUrl, parseThumbnailUrl(item.BannerUrl)),
+      previewUrl: parseThumbnailUrl(item.BannerUrl),
       // Opens the site's own event page (Event Image + Event Details web parts).
       url: eventUrl(eventPage, item.Id)
     }));
 
     this.setState({ events, index: 0 }, this._startAutoRotate);
+  }
+
+  // The full-size file couldn't be opened: use the preview SharePoint gave, or the initials.
+  private _imageFailed(failed: IEvent): void {
+    this.setState(prev => ({
+      events: prev.events.map(e => (e === failed ? { ...e, imageUrl: e.imageUrl !== e.previewUrl ? e.previewUrl : undefined } : e))
+    }));
   }
 
   private _stopAutoRotate(): void {
@@ -202,8 +220,10 @@ export default class EventsWidget extends React.Component<IEventsWidgetProps, IE
               {hasMultiple && (
                 <button className={styles.arrowButton} onClick={this._prev} aria-label="Previous event"><ArrowIcon direction="left" /></button>
               )}
-              <div className={styles.eventImage} style={event.imageUrl ? { backgroundImage: `url("${event.imageUrl}")` } : undefined}>
-                {!event.imageUrl && event.initials}
+              <div className={styles.eventImage}>
+                {event.imageUrl
+                  ? <img key={event.imageUrl} src={event.imageUrl} alt="" onError={() => this._imageFailed(event)} />
+                  : event.initials}
               </div>
               {hasMultiple && (
                 <button className={styles.arrowButton} onClick={this._next} aria-label="Next event"><ArrowIcon direction="right" /></button>

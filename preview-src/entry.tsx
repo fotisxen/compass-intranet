@@ -188,6 +188,7 @@ import LogoGridFeature from '../src/webparts/logoGridFeature/components/LogoGrid
 import DualColumnFeature from '../src/webparts/dualColumnFeature/components/DualColumnFeature';
 import StatFeature from '../src/webparts/statFeature/components/StatFeature';
 import FleetTable from '../src/webparts/fleetTable/components/FleetTable';
+import Poll from '../src/webparts/poll/components/Poll';
 
 function newRoot(): HTMLElement {
   const el = document.createElement('div');
@@ -356,7 +357,9 @@ ReactDom.render(
     spHttpClient: fakeHomeClient as never,
     siteUrl: 'https://example.sharepoint.com/sites/demo',
     // ?pinned=N (0-4) pins that many sample pages; default 1.
-    pinnedNews: Array.from({ length: Number(new URLSearchParams(window.location.search).get('pinned') ?? 1) }, (_, i) => 'Pinned-' + (i + 1) + '.aspx')
+    pinnedNews: Array.from({ length: Number(new URLSearchParams(window.location.search).get('pinned') ?? 1) }, (_, i) => 'Pinned-' + (i + 1) + '.aspx'),
+    // ?maxNews=N changes the most news the row goes through; default 8.
+    maxNews: Number(new URLSearchParams(window.location.search).get('maxNews') ?? 8)
   }),
   document.getElementById('root')
 );
@@ -377,6 +380,27 @@ const boxA = document.getElementById('box-a-root');
 if (boxA) { ReactDom.render(React.createElement(BackgroundBox, { ...boxDefaults, widthMode: 'full', useGradient: true, radius: 0, heightValue: 220, pullUp: 120 }), boxA); }
 const boxB = document.getElementById('box-b-root');
 if (boxB) { ReactDom.render(React.createElement(BackgroundBox, { ...boxDefaults, widthMode: 'custom', widthValue: 60, widthUnit: '%', align: 'center', color: '#C7D7E6', perCorner: true, radiusTopLeft: 80, radiusTopRight: 10, radiusBottomRight: 80, radiusBottomLeft: 10, shadow: true, borderWidth: 3, borderColor: '#082244', heightValue: 160 }), boxB); }
+// ---- Poll: ?poll=thanks | results (default) | none | missing | fail, &edit=1 for the page editor's view.
+const pollMode = new URLSearchParams(window.location.search).get('poll') || 'results';
+const pollVotes = [{ AuthorId: 1, Choice: 0 }, { AuthorId: 2, Choice: 0 }, { AuthorId: 3, Choice: 1 }, { AuthorId: 4, Choice: 2 }];
+const pollOk = (value: unknown) => ({ ok: true, status: 200, json: async () => value });
+const fakePollClient = {
+  get: async (url: string) => {
+    if (pollMode === 'missing') return { ok: false, status: 404 };
+    if (url.indexOf('currentuser') !== -1) return pollOk({ Id: 7 });
+    if (url.indexOf("Compass Polls')/items") !== -1) {
+      return pollOk({ value: pollMode === 'none' ? [] : [{ Id: 3, Title: 'Which date works best for the end-of-year party?', PollDescription: 'We’re planning this year’s Star Bulk party at the Athens HQ. Pick the date that suits you best.', PollOptions: new URLSearchParams(window.location.search).get('options') === '6' ? 'Fri 18 December\nSat 19 December\nFri 8 January\nSat 9 January\nFri 15 January\nSat 16 January' : 'Fri 18 December\nSat 19 December\nFri 8 January', Closes: '2027-12-20T00:00:00Z', AfterVote: pollMode === 'thanks' ? 'Thank you message' : 'Results' }] });
+    }
+    if (url.indexOf("Compass Poll Votes')/items") !== -1) return pollOk({ value: pollVotes });
+    return pollOk({ Id: 'x', ListItemEntityTypeFullName: 'SP.Data.VotesListItem' });
+  },
+  post: async (url: string, _config: unknown, options?: { body?: string }) => {
+    if (pollMode === 'fail') return { ok: false, status: 403, text: async () => 'denied' };
+    if (url.indexOf('/items') !== -1 && options?.body) pollVotes.push({ AuthorId: 7, Choice: JSON.parse(options.body).Choice });
+    return { ok: true, status: 201, json: async () => ({ Id: 99 }) };
+  }
+};
+ReactDom.render(React.createElement(Poll, { spHttpClient: fakePollClient as never, siteUrl: 'https://example.sharepoint.com/sites/demo', isEditMode: new URLSearchParams(window.location.search).get('edit') === '1', canManageLists: true }), document.getElementById('poll-root'));
 const mpSite = 'https://example.sharepoint.com/sites/demo';
 ReactDom.render(React.createElement(MarketplaceFilters, { spHttpClient: fakeMarketplaceClient as never, siteUrl: mpSite, canManageLists: true }), document.getElementById('mp-filters-root'));
 ReactDom.render(React.createElement(MarketplacePost, { spHttpClient: fakeMarketplaceClient as never, siteUrl: mpSite, canManageLists: true, eyebrow: 'SELL · GIVE · SWAP', heading: "Got something you don't need anymore? Post it in under a minute.", buttonLabel: 'Post an item', maxPhotos: 5 }), document.getElementById('mp-post-root'));

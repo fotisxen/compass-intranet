@@ -2,7 +2,6 @@ import * as React from 'react';
 import * as L from 'leaflet';
 import { MapContainer, TileLayer, Marker, Popup } from 'react-leaflet';
 import styles from './FleetMap.module.scss';
-import { offices } from './data/fleetMockData';
 import MapLibreBasemap from './MapLibreBasemap';
 
 const LEAFLET_CSS_URL = 'https://unpkg.com/leaflet@1.9.4/dist/leaflet.css';
@@ -25,16 +24,6 @@ function ensureLeafletCss(): void {
 
 // Offices have no "underway"/"at port" state, so they keep Leaflet's
 // default pin rather than the vessel-status markers below.
-const officeIcon = L.icon({
-  iconUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon.png',
-  iconRetinaUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-icon-2x.png',
-  shadowUrl: 'https://unpkg.com/leaflet@1.9.4/dist/images/marker-shadow.png',
-  iconSize: [25, 41],
-  iconAnchor: [12, 41],
-  popupAnchor: [1, -34],
-  shadowSize: [41, 41]
-});
-
 // Matches the production AskStarBulk fleet map: a plain circle for vessels
 // sitting in port, and a heading-rotated arrow for vessels underway.
 const PORT_ICON = L.divIcon({
@@ -107,7 +96,7 @@ function formatUtc(iso?: string): string | undefined {
 }
 
 export interface IFleetMapProps {
-  /** URL of the fleet-positions Azure Function proxy (see api/src/functions/fleet.ts). Omit to keep showing office pins. */
+  /** URL of the fleet-positions Azure Function proxy (see api/src/functions/fleet.ts). Without it (or when it fails) the map has no pins. */
   fleetApiUrl?: string;
   /** Draws the basemap as vector tiles with every label in English, instead of the default OpenStreetMap raster tiles (which show each country's local script). */
   englishLabels?: boolean;
@@ -191,9 +180,7 @@ export default class FleetMap extends React.Component<IFleetMapProps, IFleetMapS
     this.setState({ isLoadingVessels: true });
     this._loadVessels()
       .catch(() => {
-        // Real positions unavailable (proxy not configured for this
-        // environment, or the request failed) — the office pins already
-        // in state stay as a fallback so the map never shows nothing.
+        // Real positions unavailable (not configured, or the request failed) — the map stays without pins.
       })
       .then(() => this.setState({ isLoadingVessels: false }))
       .catch(() => undefined);
@@ -326,17 +313,6 @@ export default class FleetMap extends React.Component<IFleetMapProps, IFleetMapS
               >
                 <Popup minWidth={220}>
                   {this._renderVesselCard(vessel)}
-                </Popup>
-              </Marker>
-            ))}
-          {!hasLiveData && !isLoadingVessels &&
-            offices.map(office => (
-              <Marker key={office.city} position={[office.lat, office.lng]} icon={officeIcon}>
-                <Popup>
-                  <div className={styles.popup}>
-                    <strong>{`${office.city}, ${office.country}`}</strong>
-                    {office.address}
-                  </div>
                 </Popup>
               </Marker>
             ))}

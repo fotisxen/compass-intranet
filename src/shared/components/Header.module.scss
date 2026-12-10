@@ -53,7 +53,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  gap: 109px;
+  // narrower than before on smaller screens, to leave room for Quick Access
+  gap: clamp(20px, calc(14vw - 110px), 90px);
   flex-wrap: wrap;
   line-height: 1;
 }
@@ -187,7 +188,43 @@ a.dropdownHeading:hover {
   color: #ffffff;
 }
 
-@media (max-width: 960px) {
+.quickAccess {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.quickLabel {
+  font-weight: 600;
+  font-size: 0.6em;
+  letter-spacing: 1.1px;
+  color: #6b7686;
+  white-space: nowrap;
+}
+
+.quickIcons {
+  display: flex;
+  gap: 10px;
+}
+
+.quickLink {
+  width: 30px;
+  height: 30px;
+  border-radius: 6px;
+  overflow: hidden;
+  display: block;
+
+  img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+// the menu moves to its own row once it no longer fits beside Quick Access
+@media (max-width: 1099px) {
   .bar {
     padding: 16px 24px;
   }
@@ -237,6 +274,20 @@ a.dropdownHeading:hover {
 
   .assistant {
     margin-left: auto;
+  }
+
+  // phone: just the icons, small enough to sit between the logo and the buttons
+  .quickLabel {
+    display: none;
+  }
+
+  .quickIcons {
+    gap: 6px;
+  }
+
+  .quickLink {
+    width: 26px;
+    height: 26px;
   }
 
   .assistantLabel {
@@ -359,5 +410,42 @@ a.dropdownHeading:hover {
     font-size: 0.95em;
     color: #082244;
     text-decoration: none;
+  }
+}
+
+// narrow phones: everything a bit smaller, so the logo, links and buttons fit on one line
+@media (max-width: 430px) {
+  .bar {
+    padding: 12px;
+    gap: 8px;
+  }
+
+  .brand {
+    gap: 6px;
+  }
+
+  .brandName {
+    font-size: 1.35em;
+  }
+
+  .quickIcons {
+    gap: 4px;
+  }
+
+  .quickLink {
+    width: 24px;
+    height: 24px;
+  }
+
+  .assistantSubmit,
+  .burger {
+    width: 32px;
+    height: 32px;
+  }
+}
+
+@media (max-width: 340px) {
+  .brandName {
+    font-size: 1.15em;
   }
 }

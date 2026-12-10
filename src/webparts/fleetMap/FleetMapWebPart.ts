@@ -11,7 +11,7 @@ import FleetMap from '../../shared/components/FleetMap';
 export interface IFleetMapWebPartProps {
   // URL of the fleet-positions Azure Function proxy (api/src/functions/fleet.ts).
   // Public/non-secret — the real provider's API key lives server-side in the
-  // Function App's settings, never here. Leave blank to keep office pins.
+  // Function App's settings, never here. Leave blank for a map without pins.
   fleetApiUrl?: string;
   // On by default (also for instances placed before this existed): vector map, all labels in English. Off: the original OpenStreetMap tiles.
   englishLabels?: boolean;

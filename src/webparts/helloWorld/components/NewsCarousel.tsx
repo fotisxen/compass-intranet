@@ -5,8 +5,6 @@ import ArrowIcon from '../../../shared/components/ArrowIcon';
 import { NewsCardView } from '../../../shared/components/NewsCard';
 import { type INewsItem, loadPromotedNews, preloadImages, loadPageByPath, normalizePageUrl } from '../../../shared/components/newsApi';
 
-// How many of the newest promoted pages the carousel can page through.
-const MAX_NEWS = 30;
 // Cards visible at once (first one wide, see .grid in the scss): 3 on desktop
 // and tablet, 1 on a phone (the same width as the scss's phone layout).
 const VISIBLE = 3;
@@ -24,6 +22,8 @@ export interface INewsCarouselProps {
   siteUrl: string;
   /** Pages pinned for everyone, shown first in this order — full URLs, server-relative paths, or just a Site Pages file name. Set in the web part's property pane. */
   pinned: string[];
+  /** The most news the carousel goes through, pinned ones included. */
+  maxNews: number;
 }
 
 export interface INewsCarouselState {
@@ -45,6 +45,7 @@ export default class NewsCarousel extends React.Component<INewsCarouselProps, IN
 
   private _wrapRef = React.createRef<HTMLDivElement>();
   private _rotateTimer: number | undefined;
+  private _loadId = 0;
 
   public componentDidMount(): void {
     window.addEventListener('resize', this._onResize);
@@ -69,7 +70,7 @@ export default class NewsCarousel extends React.Component<INewsCarouselProps, IN
   };
 
   public componentDidUpdate(prev: INewsCarouselProps): void {
-    if (prev.pinned.join('|') !== this.props.pinned.join('|')) {
+    if (prev.maxNews !== this.props.maxNews || prev.pinned.join('|') !== this.props.pinned.join('|')) {
       this._load().catch(() => {
         // Same as componentDidMount.
       });
@@ -77,8 +78,10 @@ export default class NewsCarousel extends React.Component<INewsCarouselProps, IN
   }
 
   private async _load(): Promise<void> {
-    const { spHttpClient, siteUrl, pinned } = this.props;
-    const promoted = await loadPromotedNews(spHttpClient, siteUrl, MAX_NEWS);
+    const { spHttpClient, siteUrl, pinned, maxNews } = this.props;
+    const loadId = ++this._loadId;
+    // A few extra, since pinned pages are taken out of this list below.
+    const promoted = await loadPromotedNews(spHttpClient, siteUrl, maxNews + pinned.length);
     const byPath = new Map<string, INewsItem>();
     promoted.forEach(n => byPath.set(normalizePageUrl(siteUrl, n.url), n));
 
@@ -98,9 +101,15 @@ export default class NewsCarousel extends React.Component<INewsCarouselProps, IN
       }
     }
 
-    const rest = promoted.filter(n => !seen.has(normalizePageUrl(siteUrl, n.url)));
-    await preloadImages([...pinnedItems, ...rest]);
-    this.setState({ pinnedItems, rotating: rest, start: 0 }, this._startAutoRotate);
+    const shownPinned = pinnedItems.slice(0, maxNews);
+    const rest = promoted
+      .filter(n => !seen.has(normalizePageUrl(siteUrl, n.url)))
+      .slice(0, maxNews - shownPinned.length);
+    await preloadImages([...shownPinned, ...rest]);
+    // The number may have been changed again while this was loading.
+    if (loadId === this._loadId) {
+      this.setState({ pinnedItems: shownPinned, rotating: rest, start: 0 }, this._startAutoRotate);
+    }
   }
 
   /**

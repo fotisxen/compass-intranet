@@ -8,7 +8,6 @@ import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { PropertyFieldCollectionData, CustomCollectionFieldType, type ICustomCollectionField } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 
 import * as strings from 'HomePeopleWebPartStrings';
-import { shrunkOrOriginal } from '../../shared/components/downscaleImage';
 import { loadPhotoFinder, preloadPhotos, type PhotoFinder } from './photoLibrary';
 import HomePeople from './components/HomePeople';
 import {
@@ -69,9 +68,9 @@ export default class HomePeopleWebPart extends BaseClientSideWebPart<IHomePeople
       return;
     }
     const element: React.ReactElement = React.createElement(HomePeople, {
-      welcomeAboard: mapPersonItems(this.properties.welcomeAboard, this._findPhoto).map(p => ({ ...p, photoUrl: shrunkOrOriginal(p.photoUrl) })),
-      promotions: mapPersonItems(this.properties.promotions, this._findPhoto).map(p => ({ ...p, photoUrl: shrunkOrOriginal(p.photoUrl) })),
-      anniversaries: mapAnniversaryItems(this.properties.anniversaries, this._findPhoto).map(a => ({ ...a, photoUrl: shrunkOrOriginal(a.photoUrl) }))
+      welcomeAboard: mapPersonItems(this.properties.welcomeAboard, this._findPhoto),
+      promotions: mapPersonItems(this.properties.promotions, this._findPhoto),
+      anniversaries: mapAnniversaryItems(this.properties.anniversaries, this._findPhoto)
     });
     ReactDom.render(element, this.domElement);
   }

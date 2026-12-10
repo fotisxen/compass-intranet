@@ -2,6 +2,7 @@ import * as React from 'react';
 import styles from './Header.module.scss';
 import ArrowIcon from './ArrowIcon';
 import { NAV_ITEMS, type INavItem } from './navData';
+import { QUICK_ACCESS } from './quickAccessLinks';
 
 export interface IHeaderProps {
   onOpenAssistant: () => void;
@@ -143,6 +144,17 @@ export default class Header extends React.Component<IHeaderProps, IHeaderState> 
             <span className={styles.assistantLabel}>Ask Your AI Assistant</span>
             <span className={styles.assistantSubmit} aria-hidden="true"><ArrowIcon direction="right" /></span>
           </button>
+
+          <div className={styles.quickAccess}>
+            <span className={styles.quickLabel}>QUICK ACCESS</span>
+            <div className={styles.quickIcons}>
+              {QUICK_ACCESS.map(item => (
+                <a className={styles.quickLink} key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" title={item.label}>
+                  <img src={item.icon} alt={item.label} />
+                </a>
+              ))}
+            </div>
+          </div>
 
           <button
             type="button"

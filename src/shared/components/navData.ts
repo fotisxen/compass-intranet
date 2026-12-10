@@ -26,7 +26,7 @@ export const NAV_ITEMS: INavItem[] = [
           items: [
             { label: 'Onboarding', href: '/sites/Intranet/SitePages/Onboarding---Welcome-Aboard!.aspx' },
             { label: 'Organizational Developments', href: '/sites/Intranet/SitePages/Organizational-Developments.aspx' },
-            { label: 'Open Positions', href: '/sites/Intranet/SitePages/Career-Opportunities.aspx' },
+            { label: 'Open Positions', href: '/sites/Intranet/SitePages/Open%20Positions.aspx' },
             { label: 'Blood Donation', href: '/sites/Intranet/SitePages/Blood-donation.aspx' },
             { label: 'Beach Clean-ups', href: '/sites/Intranet/SitePages/Beach-Clean-up.aspx' },
             { label: 'Together We Run', href: '/sites/Intranet/SitePages/Together-we-Run.aspx' },

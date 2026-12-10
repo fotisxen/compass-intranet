@@ -9,6 +9,8 @@ export interface IHomeNewsProps {
   siteUrl: string;
   /** Site Pages URLs (or file names) pinned for everyone; they stay in place while the other cards rotate. */
   pinnedNews: string[];
+  /** The most news the row goes through, pinned ones included. */
+  maxNews: number;
 }
 
 export default class HomeNews extends React.Component<IHomeNewsProps> {
@@ -20,7 +22,7 @@ export default class HomeNews extends React.Component<IHomeNewsProps> {
     return (
       <div className={styles.page}>
         <div className={styles.main}>
-          <NewsCarousel spHttpClient={this.props.spHttpClient} siteUrl={this.props.siteUrl} pinned={this.props.pinnedNews} />
+          <NewsCarousel spHttpClient={this.props.spHttpClient} siteUrl={this.props.siteUrl} pinned={this.props.pinnedNews} maxNews={this.props.maxNews} />
         </div>
       </div>
     );

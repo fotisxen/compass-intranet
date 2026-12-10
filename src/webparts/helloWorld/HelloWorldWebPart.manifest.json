@@ -21,6 +21,6 @@
     "title": { "default": "Compass Home News Entity" },
     "description": { "default": "Home page news row: pinned pages stay in place while the other promoted news cards rotate automatically." },
     "officeFabricIconFontName": "News",
-    "properties": {}
+    "properties": { "maxNews": 8 }
   }]
 }
