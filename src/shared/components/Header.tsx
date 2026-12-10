@@ -2,7 +2,7 @@ import * as React from 'react';
 import styles from './Header.module.scss';
 import ArrowIcon from './ArrowIcon';
 import { NAV_ITEMS, type INavItem } from './navData';
-import { QUICK_ACCESS } from './quickAccessLinks';
+import whistleblowingIcon from './assets/footerLinks/whistleblowing.png';
 
 export interface IHeaderProps {
   onOpenAssistant: () => void;
@@ -140,20 +140,16 @@ export default class Header extends React.Component<IHeaderProps, IHeaderState> 
             ))}
           </ul>
 
-          <button type="button" className={styles.assistant} onClick={this.props.onOpenAssistant}>
-            <span className={styles.assistantLabel}>Ask Your AI Assistant</span>
-            <span className={styles.assistantSubmit} aria-hidden="true"><ArrowIcon direction="right" /></span>
-          </button>
+          <div className={styles.actions}>
+            <a className={styles.whistle} href="https://whistleblowersoftware.com/secure/Starbulk" target="_blank" rel="noopener noreferrer" title="Whistleblowing Software">
+              <span className={styles.whistleLabel}>Whistleblowing</span>
+              <img className={styles.whistleIcon} src={whistleblowingIcon} alt="Whistleblowing" />
+            </a>
 
-          <div className={styles.quickAccess}>
-            <span className={styles.quickLabel}>QUICK ACCESS</span>
-            <div className={styles.quickIcons}>
-              {QUICK_ACCESS.map(item => (
-                <a className={styles.quickLink} key={item.label} href={item.href} target="_blank" rel="noopener noreferrer" title={item.label}>
-                  <img src={item.icon} alt={item.label} />
-                </a>
-              ))}
-            </div>
+            <button type="button" className={styles.assistant} onClick={this.props.onOpenAssistant}>
+              <span className={styles.assistantLabel}>Ask Your AI Assistant</span>
+              <span className={styles.assistantSubmit} aria-hidden="true"><ArrowIcon direction="right" /></span>
+            </button>
           </div>
 
           <button

@@ -48,8 +48,8 @@
   width: calc(100% - var(--compass-footer-offset, 0px));
   padding: 40px 0;
   // A horizontal offset (property pane field, "Alignment" group) is
-  // applied inline here from Footer.tsx — shifts Stay Connected/the
-  // ticker right without touching .footer's own blue background
+  // applied inline here from Footer.tsx — shifts Stay Connected/Quick
+  // Access/the ticker right without touching .footer's own blue background
   // box above (that stays full width, untouched).
   display: flex;
   align-items: flex-start;
@@ -57,7 +57,7 @@
   flex-wrap: wrap;
 }
 
-// Keeps Stay Connected on the left,
+// Keeps Stay Connected + Quick Access pinned together on the left,
 // regardless of whether the ticker prices on the right exist — the
 // ticker (not this group) is what shifts when it appears/disappears.
 .linksGroup {
@@ -199,7 +199,7 @@
   display: contents;
 }
 
-// Tablet and phone: Stay Connected, plus a block that holds the
+// Tablet and phone: Stay Connected | Quick Access, plus a block that holds the
 // Public Holidays and the tickers in ONE grid of three columns — label / symbol
 // (the symbols right-aligned under the label), then date / change, then name /
 // price — so the two lists line up with each other. On a tablet that block sits

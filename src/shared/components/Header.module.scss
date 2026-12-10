@@ -53,8 +53,8 @@
   list-style: none;
   margin: 0;
   padding: 0;
-  // narrower than before on smaller screens, to leave room for Quick Access
-  gap: clamp(20px, calc(14vw - 110px), 90px);
+  // grows with the screen, so the menu stays together in the middle of the bar
+  gap: clamp(20px, 3.2vw, 46px);
   flex-wrap: wrap;
   line-height: 1;
 }
@@ -188,43 +188,40 @@ a.dropdownHeading:hover {
   color: #ffffff;
 }
 
-.quickAccess {
+.actions {
   display: flex;
-  flex-direction: column;
   align-items: center;
-  gap: 6px;
+  gap: 32px;
   flex-shrink: 0;
 }
 
-.quickLabel {
-  font-weight: 600;
-  font-size: 0.6em;
-  letter-spacing: 1.1px;
-  color: #6b7686;
-  white-space: nowrap;
-}
-
-.quickIcons {
+.whistle {
   display: flex;
+  align-items: center;
   gap: 10px;
-}
+  color: #000000;
+  text-decoration: none;
+  white-space: nowrap;
 
-.quickLink {
-  width: 30px;
-  height: 30px;
-  border-radius: 6px;
-  overflow: hidden;
-  display: block;
-
-  img {
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
+  &:hover .whistleLabel {
+    text-decoration: underline;
   }
 }
 
-// the menu moves to its own row once it no longer fits beside Quick Access
-@media (max-width: 1099px) {
+.whistleLabel {
+  // same size as the menu links
+  font-size: 0.8em;
+}
+
+.whistleIcon {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  object-fit: cover;
+}
+
+// the menu moves to its own row once it no longer fits beside Whistleblowing
+@media (max-width: 1159px) {
   .bar {
     padding: 16px 24px;
   }
@@ -272,22 +269,19 @@ a.dropdownHeading:hover {
     display: none;
   }
 
-  .assistant {
+  .actions {
     margin-left: auto;
+    gap: 12px;
   }
 
-  // phone: just the icons, small enough to sit between the logo and the buttons
-  .quickLabel {
+  // phone: just the icon, like the assistant button
+  .whistleLabel {
     display: none;
   }
 
-  .quickIcons {
-    gap: 6px;
-  }
-
-  .quickLink {
-    width: 26px;
-    height: 26px;
+  .whistleIcon {
+    width: 36px;
+    height: 36px;
   }
 
   .assistantLabel {
@@ -413,7 +407,7 @@ a.dropdownHeading:hover {
   }
 }
 
-// narrow phones: everything a bit smaller, so the logo, links and buttons fit on one line
+// narrow phones: everything a bit smaller, so the logo and buttons fit on one line
 @media (max-width: 430px) {
   .bar {
     padding: 12px;
@@ -428,13 +422,13 @@ a.dropdownHeading:hover {
     font-size: 1.35em;
   }
 
-  .quickIcons {
-    gap: 4px;
+  .actions {
+    gap: 8px;
   }
 
-  .quickLink {
-    width: 24px;
-    height: 24px;
+  .whistleIcon {
+    width: 32px;
+    height: 32px;
   }
 
   .assistantSubmit,

@@ -417,10 +417,10 @@ ReactDom.render(
 );
 ReactDom.render(
   React.createElement(HomePeople, {
-    // Two entries each so the cards show their prev/next arrows.
+    // Two different entries each, to see the arrows and the automatic change.
     // ?long=1 swaps in the longest realistic text, to check the cards keep one size.
-    welcomeAboard: new URLSearchParams(window.location.search).get('long') === '1' ? [...sampleWelcome, { ...sampleWelcome[0], name: 'Konstantinos Papadimitriou-Vasileiou', title: 'Senior Technical Superintendent Fleet', fields: sampleWelcome[0].fields.map(f => ({ ...f, value: f.value + ' and Maritime Compliance Division Greece' })) }] : [...sampleWelcome, ...sampleWelcome],
-    promotions: [...samplePromotions, ...samplePromotions],
+    welcomeAboard: new URLSearchParams(window.location.search).get('long') === '1' ? [...sampleWelcome, { ...sampleWelcome[0], name: 'Konstantinos Papadimitriou-Vasileiou', title: 'Senior Technical Superintendent Fleet', fields: sampleWelcome[0].fields.map(f => ({ ...f, value: f.value + ' and Maritime Compliance Division Greece' })) }] : [...sampleWelcome, { ...sampleWelcome[0], name: 'Second Newcomer', initials: 'SN' }],
+    promotions: [...samplePromotions, { ...samplePromotions[0], name: 'Second Promotion', initials: 'SP' }],
     anniversaries: sampleAnniversaries.map((a, i) => (i < 2 ? { ...a, photoUrl: samplePhoto(i) } : a))
   }),
   document.getElementById('people-root')
