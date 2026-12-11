@@ -16,11 +16,11 @@ $amber: #f2a93c;
   margin: 0 auto;
 }
 
-// As wide as the news cards under it.
+// As wide as the news cards under it. No max-width: the news row keeps its width
+// when SharePoint's section is a bit narrower, so the bar has to do the same.
 .bar {
   box-sizing: border-box;
   width: var(--compass-row-w);
-  max-width: 100%;
   min-height: 52px;
   display: flex;
   align-items: center;
@@ -339,8 +339,153 @@ $amber: #f2a93c;
   color: $navy;
 }
 
+// Admins only: the button for the earlier polls, at the right end of the bar's width.
+.history {
+  width: var(--compass-row-w);
+  margin-top: 8px;
+}
+
+.historyButton {
+  display: block;
+  margin-left: auto;
+  padding: 5px 14px;
+  border: 1px solid rgba(8, 34, 68, 0.35);
+  border-radius: 100px;
+  background: #ffffff;
+  color: $navy;
+  font-family: inherit;
+  font-size: 12px;
+  line-height: 16px;
+  cursor: pointer;
+
+  &:hover {
+    border-color: $navy;
+  }
+}
+
+.historyNote {
+  margin-top: 8px;
+  font-size: 13px;
+  color: $navy;
+  text-align: right;
+}
+
+// Admins only: results in the page (current poll while editing, and the history).
+.panel {
+  box-sizing: border-box;
+  width: var(--compass-row-w);
+  margin-top: 12px;
+  padding: 24px 28px 28px;
+  border-radius: 30px;
+  background: #ffffff;
+  box-shadow: 0 10px 34px rgba(8, 34, 68, 0.14);
+  color: $navy;
+}
+
+.panelHeader {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 16px;
+  margin-bottom: 16px;
+}
+
+.panelTitle {
+  font-size: 22px;
+  font-weight: 600;
+  letter-spacing: -0.02em;
+}
+
+.panelMeta {
+  font-size: 13px;
+  color: rgba(8, 34, 68, 0.65);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px 16px;
+}
+
+.tilesTwo {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+// One option: its share fills the row from the left.
+.tile {
+  position: relative;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  min-height: 56px;
+  padding: 8px 22px;
+  box-sizing: border-box;
+  border-radius: 18px;
+  background: #f1f5f9;
+}
+
+.tileFill {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  background: #c7d7e6;
+  animation: pollFill 0.6s ease-out;
+}
+
+.tileLeading .tileFill {
+  background: $amber;
+}
+
+@keyframes pollFill {
+  from {
+    width: 0;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .tileFill {
+    animation: none;
+  }
+}
+
+// above the fill
+.tileLabel,
+.tileCount,
+.tileShare {
+  position: relative;
+}
+
+.tileLabel {
+  flex: 1;
+  min-width: 0;
+  font-size: 17px;
+  font-weight: 500;
+  line-height: 23px;
+  overflow-wrap: break-word;
+}
+
+.tileCount {
+  flex-shrink: 0;
+  font-size: 13px;
+  color: rgba(8, 34, 68, 0.75);
+}
+
+.tileShare {
+  flex-shrink: 0;
+  min-width: 62px;
+  text-align: right;
+  font-size: 24px;
+  font-weight: 600;
+  letter-spacing: -0.03em;
+}
+
 @media (max-width: 1279px) {
-  .bar {
+  .bar,
+  .panel,
+  .history {
     width: 100%;
   }
 
@@ -366,6 +511,29 @@ $amber: #f2a93c;
     flex-basis: 100%;
     font-size: 16px;
     line-height: 22px;
+  }
+
+  .panel {
+    padding: 18px 14px;
+    border-radius: 24px;
+  }
+
+  .tilesTwo {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .tile {
+    gap: 10px;
+    padding: 8px 14px;
+  }
+
+  .tileCount {
+    display: none;
+  }
+
+  .tileShare {
+    min-width: 50px;
+    font-size: 20px;
   }
 
   .modal {

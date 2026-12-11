@@ -2,6 +2,8 @@ import * as React from 'react';
 import type { SPHttpClient } from '@microsoft/sp-http';
 import styles from './Poll.module.scss';
 import VoteModal from './VoteModal';
+import ResultsPanel from './ResultsPanel';
+import PollHistory from './PollHistory';
 import { ensureInterFont } from '../../../shared/components/ensureFonts';
 import { castVote, getCurrentUserId, loadActivePoll, loadVotes, setUpPollLists, POLLS_LIST_TITLE, type IPoll, type IPollVotes } from '../pollApi';
 
@@ -126,7 +128,7 @@ export default class Poll extends React.Component<IPollProps, IPollState> {
   // What the page editor sees under the bar; visitors never do.
   private _renderEditorNote(): React.ReactElement {
     const { siteUrl, canManageLists } = this.props;
-    const { missing, poll, votes, settingUp, setupError } = this.state;
+    const { missing, poll, settingUp, setupError } = this.state;
     const listUrl = `${siteUrl}/Lists/${encodeURIComponent(POLLS_LIST_TITLE)}`;
 
     if (missing) {
@@ -145,9 +147,7 @@ export default class Poll extends React.Component<IPollProps, IPollState> {
 
     return (
       <div className={styles.editorNote}>
-        {poll && votes
-          ? <>Votes so far ({votes.total}): {poll.options.map((o, i) => `${o}: ${votes.counts[i]}`).join(' · ')}. </>
-          : <><strong>No open poll</strong> — visitors see nothing here. </>}
+        {!poll && <><strong>No open poll</strong> — visitors see nothing here. </>}
         <a href={`${listUrl}/NewForm.aspx`} target="_blank" rel="noopener noreferrer">Add a new poll</a>
         {' · '}
         <a href={`${listUrl}/AllItems.aspx`} target="_blank" rel="noopener noreferrer">Manage polls</a>
@@ -157,13 +157,16 @@ export default class Poll extends React.Component<IPollProps, IPollState> {
   }
 
   public render(): React.ReactElement {
-    const { isEditMode } = this.props;
-    const { loaded, poll, votes, open } = this.state;
+    const { isEditMode, canManageLists, spHttpClient, siteUrl } = this.props;
+    const { loaded, missing, poll, votes, open } = this.state;
     const voted = !!votes && votes.mine !== undefined;
     // Once someone has voted on a poll with no results to show, there is nothing left for them to do.
     const showBar = !!poll && !!votes && (!voted || poll.showResults || open || isEditMode);
 
-    if (!loaded || (!showBar && !isEditMode)) {
+    // Admins can always reach the earlier polls, even when none is open now.
+    const showHistory = canManageLists && !missing;
+
+    if (!loaded || (!showBar && !isEditMode && !showHistory)) {
       return <></>;
     }
 
@@ -179,7 +182,9 @@ export default class Poll extends React.Component<IPollProps, IPollState> {
               </button>
             </div>
           )}
+          {isEditMode && poll && votes && <ResultsPanel poll={poll} votes={votes} />}
           {isEditMode && this._renderEditorNote()}
+          {showHistory && <PollHistory spHttpClient={spHttpClient} siteUrl={siteUrl} currentPollId={poll?.id} />}
         </div>
         {open && poll && votes && <VoteModal key={poll.id} poll={poll} votes={votes} onVote={this._vote} onClose={this._close} />}
       </div>

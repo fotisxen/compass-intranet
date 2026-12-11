@@ -96,10 +96,19 @@ function toPoll(row: IPollRow): IPoll {
   };
 }
 
+async function readPolls(client: SPHttpClient, siteUrl: string, top: number): Promise<SPHttpClientResponse> {
+  const url = `${listItemsUrl(siteUrl, POLLS_LIST_TITLE)}?$select=Id,Title,PollDescription,PollOptions,Closes,AfterVote&$orderby=Id desc&$top=${top}`;
+  return client.get(url, SPHttpClient.configurations.v1);
+}
+
+// A row without a question or with fewer than two options is not a poll yet.
+function isPoll(poll: IPoll): boolean {
+  return !!poll.question && poll.options.length >= 2;
+}
+
 /** The newest poll that is still open. 'missing' = the lists haven't been set up. */
 export async function loadActivePoll(client: SPHttpClient, siteUrl: string): Promise<IPoll | 'missing' | undefined> {
-  const url = `${listItemsUrl(siteUrl, POLLS_LIST_TITLE)}?$select=Id,Title,PollDescription,PollOptions,Closes,AfterVote&$orderby=Id desc&$top=20`;
-  const response = await client.get(url, SPHttpClient.configurations.v1);
+  const response = await readPolls(client, siteUrl, 20);
   if (response.status === 404) {
     return 'missing';
   }
@@ -108,7 +117,7 @@ export async function loadActivePoll(client: SPHttpClient, siteUrl: string): Pro
   const now = Date.now();
   return (data.value || [])
     .map(toPoll)
-    .filter(p => !!p.question && p.options.length >= 2 && (!p.closes || p.closes.getTime() >= now))[0];
+    .filter(p => isPoll(p) && (!p.closes || p.closes.getTime() >= now))[0];
 }
 
 export async function getCurrentUserId(client: SPHttpClient, siteUrl: string): Promise<number> {
@@ -139,6 +148,20 @@ export async function loadVotes(client: SPHttpClient, siteUrl: string, poll: IPo
     }
   }
   return { counts, total: counted.size, mine };
+}
+
+export interface IPastPoll {
+  poll: IPoll;
+  votes: IPollVotes;
+}
+
+/** The last 30 polls other than the open one, newest first, with their results. */
+export async function loadPollHistory(client: SPHttpClient, siteUrl: string, currentPollId?: number): Promise<IPastPoll[]> {
+  const response = await readPolls(client, siteUrl, 31);
+  await failIfNotOk(response, 'Reading the polls');
+  const data: { value: IPollRow[] } = await response.json();
+  const polls = (data.value || []).map(toPoll).filter(p => isPoll(p) && p.id !== currentPollId).slice(0, 30);
+  return Promise.all(polls.map(async poll => ({ poll, votes: await loadVotes(client, siteUrl, poll, 0) })));
 }
 
 export async function castVote(client: SPHttpClient, siteUrl: string, poll: IPoll, userId: number, choice: number): Promise<void> {
