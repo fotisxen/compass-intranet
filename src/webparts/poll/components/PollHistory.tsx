@@ -2,12 +2,12 @@ import * as React from 'react';
 import type { SPHttpClient } from '@microsoft/sp-http';
 import styles from './Poll.module.scss';
 import ResultsPanel from './ResultsPanel';
-import { loadPollHistory, type IPastPoll } from '../pollApi';
+import { loadAllResults, type IPollResult } from '../pollApi';
 
 export interface IPollHistoryProps {
   spHttpClient: SPHttpClient;
   siteUrl: string;
-  /** The poll that is open now; it is not history yet. */
+  /** The poll that is open now; it is listed first, marked "Current". */
   currentPollId?: number;
 }
 
@@ -15,10 +15,10 @@ export interface IPollHistoryState {
   open: boolean;
   loading: boolean;
   failed: boolean;
-  polls?: IPastPoll[];
+  polls?: IPollResult[];
 }
 
-/** One button, for admins only: every earlier poll with its results, under it. */
+/** One button, for admins only: the current and earlier polls with their results, under it. */
 export default class PollHistory extends React.Component<IPollHistoryProps, IPollHistoryState> {
   private _isMounted = false;
 
@@ -44,14 +44,14 @@ export default class PollHistory extends React.Component<IPollHistoryProps, IPol
     // Read afresh every time it is opened.
     const { spHttpClient, siteUrl, currentPollId } = this.props;
     this.setState({ loading: true, failed: false });
-    loadPollHistory(spHttpClient, siteUrl, currentPollId)
+    loadAllResults(spHttpClient, siteUrl, currentPollId)
       .then(polls => {
         if (this._isMounted) {
           this.setState({ loading: false, polls });
         }
       })
       .catch((error: unknown) => {
-        console.warn('[Compass Poll] The poll history could not be loaded:', error);
+        console.warn('[Compass Poll] The poll results could not be loaded:', error);
         if (this._isMounted) {
           this.setState({ loading: false, failed: true });
         }
@@ -64,14 +64,14 @@ export default class PollHistory extends React.Component<IPollHistoryProps, IPol
     return (
       <div className={styles.history}>
         <button type="button" className={styles.historyButton} onClick={this._toggle} aria-expanded={open} title="Only site editors see this">
-          {open ? 'Hide poll history' : 'Poll history'}
+          {open ? 'Hide poll results' : 'Poll results'}
         </button>
         {open && (
           <>
             {loading && !polls && <div className={styles.historyNote}>Loading…</div>}
-            {failed && <div className={styles.historyNote} role="alert">The history could not be loaded. Please try again.</div>}
-            {!loading && !failed && polls && polls.length === 0 && <div className={styles.historyNote}>There are no earlier polls yet.</div>}
-            {!failed && polls && polls.map(item => <ResultsPanel key={item.poll.id} title={item.poll.question} poll={item.poll} votes={item.votes} />)}
+            {failed && <div className={styles.historyNote} role="alert">The results could not be loaded. Please try again.</div>}
+            {!loading && !failed && polls && polls.length === 0 && <div className={styles.historyNote}>There are no polls yet.</div>}
+            {!failed && polls && polls.map(item => <ResultsPanel key={item.poll.id} title={item.poll.id === this.props.currentPollId ? `Current · ${item.poll.question}` : item.poll.question} poll={item.poll} votes={item.votes} />)}
           </>
         )}
       </div>

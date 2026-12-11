@@ -5,7 +5,7 @@ import type { IPoll, IPollVotes } from '../pollApi';
 export interface IResultsPanelProps {
   poll: IPoll;
   votes: IPollVotes;
-  /** Heading of the box; the history uses the poll's question. */
+  /** Heading of the box; the list of all results uses the poll's question. */
   title?: string;
 }
 

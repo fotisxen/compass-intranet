@@ -150,17 +150,18 @@ export async function loadVotes(client: SPHttpClient, siteUrl: string, poll: IPo
   return { counts, total: counted.size, mine };
 }
 
-export interface IPastPoll {
+export interface IPollResult {
   poll: IPoll;
   votes: IPollVotes;
 }
 
-/** The last 30 polls other than the open one, newest first, with their results. */
-export async function loadPollHistory(client: SPHttpClient, siteUrl: string, currentPollId?: number): Promise<IPastPoll[]> {
-  const response = await readPolls(client, siteUrl, 31);
+/** The last 30 polls with their results: the one on show first, then newest first. */
+export async function loadAllResults(client: SPHttpClient, siteUrl: string, currentPollId?: number): Promise<IPollResult[]> {
+  const response = await readPolls(client, siteUrl, 30);
   await failIfNotOk(response, 'Reading the polls');
   const data: { value: IPollRow[] } = await response.json();
-  const polls = (data.value || []).map(toPoll).filter(p => isPoll(p) && p.id !== currentPollId).slice(0, 30);
+  const polls = (data.value || []).map(toPoll).filter(isPoll)
+    .sort((a, b) => Number(b.id === currentPollId) - Number(a.id === currentPollId) || b.id - a.id);
   return Promise.all(polls.map(async poll => ({ poll, votes: await loadVotes(client, siteUrl, poll, 0) })));
 }
 
