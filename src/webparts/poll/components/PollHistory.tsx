@@ -71,7 +71,12 @@ export default class PollHistory extends React.Component<IPollHistoryProps, IPol
             {loading && !polls && <div className={styles.historyNote}>Loading…</div>}
             {failed && <div className={styles.historyNote} role="alert">The results could not be loaded. Please try again.</div>}
             {!loading && !failed && polls && polls.length === 0 && <div className={styles.historyNote}>There are no polls yet.</div>}
-            {!failed && polls && polls.map(item => <ResultsPanel key={item.poll.id} title={item.poll.id === this.props.currentPollId ? `Current · ${item.poll.question}` : item.poll.question} poll={item.poll} votes={item.votes} />)}
+            {!failed && polls && polls.length > 0 && (
+              // scrolls inside itself, so many polls don't stretch the page
+              <div className={styles.historyList} role="group" aria-label="Poll results" tabIndex={0}>
+                {polls.map(item => <ResultsPanel key={item.poll.id} title={item.poll.id === this.props.currentPollId ? `Current · ${item.poll.question}` : item.poll.question} poll={item.poll} votes={item.votes} />)}
+              </div>
+            )}
           </>
         )}
       </div>

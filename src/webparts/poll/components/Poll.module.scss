@@ -370,6 +370,14 @@ $amber: #f2a93c;
   text-align: right;
 }
 
+// Room at the sides and bottom so the boxes' shadows aren't cut off.
+.historyList {
+  max-height: min(70vh, 620px);
+  overflow-y: auto;
+  margin: 0 -16px;
+  padding: 0 16px 24px;
+}
+
 // Admins only: results in the page (current poll while editing, and the history).
 .panel {
   box-sizing: border-box;
@@ -560,4 +568,9 @@ $amber: #f2a93c;
     font-size: 18px;
     line-height: 23px;
   }
+}
+
+// the scrollbar takes some width, so the boxes fill what is left
+.historyList .panel {
+  width: 100%;
 }

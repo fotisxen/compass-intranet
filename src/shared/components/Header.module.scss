@@ -162,9 +162,12 @@ a.dropdownHeading:hover {
   font-family: 'Inter', 'Segoe UI', sans-serif;
 }
 
-.assistantLabel {
+// Whistleblowing and the AI assistant are written exactly alike; a fixed size,
+// because a button and a link don't inherit the same one.
+.assistantLabel,
+.whistleLabel {
   font-weight: 700;
-  font-size: 0.9375em;
+  font-size: 12.5px;
   line-height: 1;
   color: #000000;
   white-space: nowrap;
@@ -206,11 +209,6 @@ a.dropdownHeading:hover {
   &:hover .whistleLabel {
     text-decoration: underline;
   }
-}
-
-.whistleLabel {
-  // same size as the menu links
-  font-size: 0.8em;
 }
 
 .whistleIcon {
