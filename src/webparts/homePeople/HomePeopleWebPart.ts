@@ -8,7 +8,7 @@ import { BaseClientSideWebPart } from '@microsoft/sp-webpart-base';
 import { PropertyFieldCollectionData, CustomCollectionFieldType, type ICustomCollectionField } from '@pnp/spfx-property-controls/lib/PropertyFieldCollectionData';
 
 import * as strings from 'HomePeopleWebPartStrings';
-import { loadPhotoFinder, preloadPhotos, type PhotoFinder } from './photoLibrary';
+import { loadPhotoFinder, preparePhotos, type PhotoDisplay, type PhotoFinder } from './photoLibrary';
 import HomePeople from './components/HomePeople';
 import {
   type IPersonSpotlightItem,
@@ -29,6 +29,8 @@ export interface IHomePeopleWebPartProps {
 export default class HomePeopleWebPart extends BaseClientSideWebPart<IHomePeopleWebPartProps> {
 
   private _findPhoto: PhotoFinder | undefined;
+  // Shows a smaller copy of the pictures that are much bigger than the circles.
+  private _display: PhotoDisplay | undefined;
   // The row is drawn once the pictures are in, so the text never shows up before its photo.
   private _photosReady = false;
 
@@ -50,9 +52,10 @@ export default class HomePeopleWebPart extends BaseClientSideWebPart<IHomePeople
           ...mapPersonItems(this.properties.promotions, this._findPhoto)
         ];
         const anniversaries = mapAnniversaryItems(this.properties.anniversaries, this._findPhoto);
-        return preloadPhotos([...people.map(p => p.photoUrl), ...anniversaries.map(a => a.photoUrl)]);
+        return preparePhotos([...people.map(p => p.photoUrl), ...anniversaries.map(a => a.photoUrl)]);
       })
-      .then(() => {
+      .then(display => {
+        this._display = display;
         this._photosReady = true;
         this.render();
       })
@@ -68,9 +71,9 @@ export default class HomePeopleWebPart extends BaseClientSideWebPart<IHomePeople
       return;
     }
     const element: React.ReactElement = React.createElement(HomePeople, {
-      welcomeAboard: mapPersonItems(this.properties.welcomeAboard, this._findPhoto),
-      promotions: mapPersonItems(this.properties.promotions, this._findPhoto),
-      anniversaries: mapAnniversaryItems(this.properties.anniversaries, this._findPhoto)
+      welcomeAboard: mapPersonItems(this.properties.welcomeAboard, this._findPhoto, this._display),
+      promotions: mapPersonItems(this.properties.promotions, this._findPhoto, this._display),
+      anniversaries: mapAnniversaryItems(this.properties.anniversaries, this._findPhoto, this._display)
     });
     ReactDom.render(element, this.domElement);
   }
