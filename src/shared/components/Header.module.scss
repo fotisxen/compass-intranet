@@ -47,6 +47,44 @@
   white-space: nowrap;
 }
 
+.brandLogo {
+  display: block;
+  height: 32px;
+  width: auto;
+  max-width: 200px;
+  object-fit: contain;
+}
+
+.brandWrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex-shrink: 0;
+}
+
+// owners only; sits just under the logo's corner and takes no room in the bar
+.editLogo {
+  position: absolute;
+  right: -12px;
+  bottom: -16px;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid rgba(8, 34, 68, 0.3);
+  border-radius: 50%;
+  background: #ffffff;
+  color: #082244;
+  cursor: pointer;
+
+  &:hover {
+    background: #082244;
+    color: #ffffff;
+  }
+}
+
 .nav {
   display: flex;
   align-items: center;
@@ -280,6 +318,11 @@ a.dropdownHeading:hover {
   .whistleIcon {
     width: 36px;
     height: 36px;
+  }
+
+  .brandLogo {
+    height: 26px;
+    max-width: 120px;
   }
 
   .assistantLabel {

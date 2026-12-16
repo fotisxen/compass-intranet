@@ -2,6 +2,7 @@ import * as React from 'react';
 import styles from './Header.module.scss';
 import ArrowIcon from './ArrowIcon';
 import { NAV_ITEMS, type INavItem } from './navData';
+import type { ILogoSettings } from './logoSettings';
 import whistleblowingIcon from './assets/footerLinks/whistleblowing.png';
 
 export interface IHeaderProps {
@@ -10,6 +11,10 @@ export interface IHeaderProps {
   homeUrl?: string;
   /** The menu to show. Defaults to the built-in one (see navData.ts) when omitted. */
   navItems?: INavItem[];
+  /** A logo chosen by an owner; the built-in one is shown without it. */
+  logo?: ILogoSettings;
+  /** Given only to owners: shows the "Change logo" button. */
+  onEditLogo?: () => void;
 }
 
 export interface IHeaderState {
@@ -18,6 +23,8 @@ export interface IHeaderState {
   mobileOpen?: boolean;
   /** Phone layout: which section of the burger menu is expanded. */
   mobileSection?: string;
+  /** A chosen logo that failed to draw; the built-in one takes its place. */
+  brokenLogo?: string;
 }
 
 export default class Header extends React.Component<IHeaderProps, IHeaderState> {
@@ -64,20 +71,44 @@ export default class Header extends React.Component<IHeaderProps, IHeaderState> 
     this.setState(prev => ({ mobileSection: prev.mobileSection === label ? undefined : label }));
   };
 
+  private _renderBrand(): React.ReactElement {
+    const { homeUrl, onEditLogo } = this.props;
+    const logo = this.props.logo && this.props.logo.image !== this.state.brokenLogo ? this.props.logo : undefined;
+    const brand = (
+      <a className={styles.brand} href={homeUrl || '/'} aria-label="Compass home">
+        {logo ? (
+          <img className={styles.brandLogo} src={logo.image} alt="" onError={() => this.setState({ brokenLogo: logo.image })} />
+        ) : (
+          <svg className={styles.brandMark} width="24" height="23" viewBox="0 0 24 23" fill="none" aria-hidden="true">
+            <path d="M4 23H0V0H24L19.1111 9.11321H16.8889L12.8889 1.30189L9.33333 9.11321H1.33333L7.55556 15.6226L4 23Z" fill="#be002b" />
+          </svg>
+        )}
+        {(!logo || logo.showName) && <span className={styles.brandName}>Compass</span>}
+      </a>
+    );
+    if (!onEditLogo) {
+      return brand;
+    }
+    return (
+      <div className={styles.brandWrap}>
+        {brand}
+        <button type="button" className={styles.editLogo} onClick={onEditLogo} aria-label="Change logo" title="Change logo (only site owners see this)">
+          <svg viewBox="0 0 16 16" width="12" height="12" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+            <path d="M11 2.5l2.5 2.5L5.5 13H3v-2.5L11 2.5z" />
+          </svg>
+        </button>
+      </div>
+    );
+  }
+
   public render(): React.ReactElement<IHeaderProps> {
     const { openItem, mobileOpen, mobileSection } = this.state;
-    const { homeUrl } = this.props;
     const navItems = this.props.navItems || NAV_ITEMS;
 
     return (
       <header className={styles.header}>
         <div className={styles.bar}>
-          <a className={styles.brand} href={homeUrl || '/'} aria-label="Compass home">
-            <svg className={styles.brandMark} width="24" height="23" viewBox="0 0 24 23" fill="none" aria-hidden="true">
-              <path d="M4 23H0V0H24L19.1111 9.11321H16.8889L12.8889 1.30189L9.33333 9.11321H1.33333L7.55556 15.6226L4 23Z" fill="#be002b" />
-            </svg>
-            <span className={styles.brandName}>Compass</span>
-          </a>
+          {this._renderBrand()}
 
           <ul className={styles.nav}>
             {navItems.map(item => (

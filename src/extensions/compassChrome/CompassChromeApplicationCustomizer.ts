@@ -47,7 +47,8 @@ export default class CompassChromeApplicationCustomizer
             siteUrl: this.context.pageContext.web.absoluteUrl,
             navigationListTitle: this.properties.navigationList,
             autoCreateNavigationList: this.properties.autoCreateNavigationList,
-            canManageLists: this.context.pageContext.web.permissions.hasPermission(SPPermission.manageLists)
+            canManageLists: this.context.pageContext.web.permissions.hasPermission(SPPermission.manageLists),
+            canManageSite: this.context.pageContext.web.permissions.hasPermission(SPPermission.manageWeb)
           }),
           this._topPlaceholder.domElement
         );

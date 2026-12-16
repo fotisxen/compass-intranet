@@ -303,7 +303,20 @@ const chatApi = new URLSearchParams(window.location.search).get('chatApi') || ''
 const useFakeNav = new URLSearchParams(window.location.search).get('navList') === '1';
 ReactDom.render(React.createElement(FleetTable, { spHttpClient: fakeListClient as never, siteUrl: 'https://example.sharepoint.com/sites/demo', sortBy: 'dwt', sortDescending: true, maxRows: 0, showFilters: true, showSummary: true, showClassCards: true, summaryNoun: 'TANKERS', canManageLists: true }), document.getElementById('fleet-table-root') || newRoot());
 
-ReactDom.render(React.createElement(ChromeRoot, useFakeNav
+const logoMode = new URLSearchParams(window.location.search).get('logo');
+const fakeLogoClient = {
+  get: async (): Promise<Response> => {
+    const saved = window.sessionStorage.getItem('preview.logo');
+    return new Response(saved || '', { status: saved ? 200 : 404 });
+  },
+  post: async (url: string, _config: unknown, options: { body?: string }): Promise<Response> => {
+    if (url.indexOf('AddUsingPath') >= 0) window.sessionStorage.setItem('preview.logo', options.body || '');
+    return new Response('{}', { status: 200 });
+  }
+};
+ReactDom.render(React.createElement(ChromeRoot, logoMode
+  ? { chatApiUrl: chatApi, spHttpClient: fakeLogoClient as never, siteUrl: 'https://example.sharepoint.com/sites/demo', autoCreateNavigationList: false, canManageSite: logoMode === '1' }
+  : useFakeNav
   ? { chatApiUrl: chatApi, spHttpClient: fakeListClient as never, siteUrl: 'https://example.sharepoint.com/sites/demo' }
   : { chatApiUrl: chatApi }), document.getElementById('chrome-top'));
 

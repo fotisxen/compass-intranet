@@ -5,6 +5,8 @@ import Header from '../../../shared/components/Header';
 import ChatWidget from '../../../shared/components/ChatWidget';
 import { ensureInterFont } from '../../../shared/components/ensureFonts';
 import { NAV_ITEMS, type INavItem } from '../../../shared/components/navData';
+import LogoDialog from '../../../shared/components/LogoDialog';
+import { loadLogo, readCachedLogo, saveLogo, type ILogoSettings } from '../../../shared/components/logoSettings';
 import { NAV_LIST_TITLE, ensureNavigationList, loadNavFromList } from '../../../shared/components/navigationList';
 
 export interface IChromeRootProps {
@@ -21,11 +23,15 @@ export interface IChromeRootProps {
   /** Whether the signed-in user can create lists — only then is the list created (and filled with the built-in menu) when it's missing. */
   canManageLists?: boolean;
   autoCreateNavigationList?: boolean;
+  /** Whether the signed-in user is a site owner — only then can the logo be changed. */
+  canManageSite?: boolean;
 }
 
 export interface IChromeRootState {
   isChatOpen: boolean;
   navItems: INavItem[];
+  logo?: ILogoSettings;
+  editingLogo?: boolean;
 }
 
 function cacheKey(siteUrl: string): string {
@@ -77,11 +83,19 @@ class ChatErrorBoundary extends React.Component<{ children?: React.ReactNode }, 
 export default class ChromeRoot extends React.Component<IChromeRootProps, IChromeRootState> {
   constructor(props: IChromeRootProps) {
     super(props);
-    this.state = { isChatOpen: false, navItems: readCachedNav(props.siteUrl) || NAV_ITEMS };
+    this.state = { isChatOpen: false, navItems: readCachedNav(props.siteUrl) || NAV_ITEMS, logo: readCachedLogo(props.siteUrl) };
   }
 
   public componentDidMount(): void {
     ensureInterFont();
+    const { spHttpClient, siteUrl } = this.props;
+    if (spHttpClient && siteUrl) {
+      loadLogo(spHttpClient, siteUrl)
+        .then(logo => this.setState({ logo }))
+        .catch((err: unknown) => {
+          console.warn('[Compass header] The logo could not be read, keeping the current one:', err);
+        });
+    }
     this._loadNavigation().catch((err: unknown) => {
       // List unreachable or couldn't be set up — whatever menu is showing
       // (cached or built-in) stays; the console says why.
@@ -114,6 +128,20 @@ export default class ChromeRoot extends React.Component<IChromeRootProps, IChrom
     }
   }
 
+  private _editLogo = (): void => {
+    this.setState({ editingLogo: true });
+  };
+
+  private _closeLogo = (): void => {
+    this.setState({ editingLogo: false });
+  };
+
+  private _saveLogo = async (logo: ILogoSettings | undefined): Promise<void> => {
+    const { spHttpClient, siteUrl } = this.props;
+    await saveLogo(spHttpClient as SPHttpClient, siteUrl as string, logo);
+    this.setState({ logo });
+  };
+
   private _openChat = (): void => {
     this.setState({ isChatOpen: true });
   };
@@ -123,11 +151,14 @@ export default class ChromeRoot extends React.Component<IChromeRootProps, IChrom
   };
 
   public render(): React.ReactElement<IChromeRootProps> {
-    const { isChatOpen, navItems } = this.state;
+    const { isChatOpen, navItems, logo, editingLogo } = this.state;
+    const { canManageSite, spHttpClient, siteUrl } = this.props;
+    const canEditLogo = !!canManageSite && !!spHttpClient && !!siteUrl;
 
     return (
       <>
-        <Header onOpenAssistant={this._openChat} homeUrl={this.props.homeUrl} navItems={navItems} />
+        <Header onOpenAssistant={this._openChat} homeUrl={this.props.homeUrl} navItems={navItems} logo={logo} onEditLogo={canEditLogo ? this._editLogo : undefined} />
+        {editingLogo && <LogoDialog current={logo} onSave={this._saveLogo} onClose={this._closeLogo} />}
         {isChatOpen && (
           <>
             <div className={styles.backdrop} onClick={this._closeChat} />
